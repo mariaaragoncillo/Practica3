@@ -6,7 +6,7 @@ import es.unican.ps.exceptions.ReservaException;
 
 public interface IGestionReservas {
 
-    public Reserva creaReserva(Reserva reserva, Cliente cliente, DatosPago datosPago) throws AccesoDatosException;
+    public Reserva creaReserva(Reserva reserva, Cliente cliente, DatosPago datosPago) throws ReservaException, AccesoDatosException;
 
     public Reserva cancelarReserva(Long idReserva, String dni) throws ReservaException, AccesoDatosException;
 

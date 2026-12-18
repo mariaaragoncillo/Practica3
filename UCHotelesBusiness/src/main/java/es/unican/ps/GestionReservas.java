@@ -38,12 +38,12 @@ public class GestionReservas implements IGestionReservasLocal, IGestionReservasR
     private TimerService timerService;
 
     @Override 
-    public Reserva creaReserva(Reserva reserva, Cliente cliente, DatosPago datosPago) throws AccesoDatosException {
+    public Reserva creaReserva(Reserva reserva, Cliente cliente, DatosPago datosPago) throws AccesoDatosException, ReservaException {
 
         // recuperamos la reserva bloqueada, si devuelve null es que han pasado mas de 10 min
         Reserva reservaBD = reservasDAO.reservaPorId(reserva.getId());
         if (reservaBD == null || reservaBD.getEstado() != EstadoReserva.BLOQUEADA) {
-            return null;
+            throw new ReservaException("La reserva ha caducado (han transcurrido más de 10 minutos)");
         }
 
         // si el cliente no habia hecho ya alguna reserva anteriormente, lo registramos
@@ -77,6 +77,18 @@ public class GestionReservas implements IGestionReservasLocal, IGestionReservasR
     @Override 
     public Reserva bloqueaHabitaciones(Reserva reserva) throws ReservaException, AccesoDatosException {
     
+        // comprobamos que el numero de habitaciones introducido es valido
+        int total = 0;
+        for (ReservaTipoHabitacion r : reserva.getReserva()) {
+            if (r.getNumHabitaciones() < 0) {
+                throw new ReservaException("Número de habitaciones no válido");
+            }
+            total += r.getNumHabitaciones();
+        }
+        if (total == 0) {
+            throw new ReservaException("No se ha solicitado ninguna habitación");
+        }
+
         // comprobamos que haya disponibilidad
         List<DisponibilidadTipo> disponibilidad;
         try {
@@ -151,7 +163,7 @@ public class GestionReservas implements IGestionReservasLocal, IGestionReservasR
 
         // obtenemos todas las reservas (tanto confirmadas como bloqueadas)
         List<Reserva> todas = reservasDAO.reservasPorHotel(idHotel);
-        if (todas == null) {
+        if (todas.isEmpty()) {
             throw new ReservaException("No hay reservas");
         }
 

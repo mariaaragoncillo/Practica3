@@ -1,5 +1,6 @@
 
 import java.time.LocalDate;
+import java.util.LinkedList;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -53,6 +54,7 @@ public class GestionReservasTest {
 
     private Hotel hotelBahia;
     private Habitacion habDoble;
+    private Habitacion habIndividual;
     private Localidad santander;
     private LocalDate hoy;
 
@@ -78,6 +80,12 @@ public class GestionReservasTest {
         habDoble.setDisponibles(5);;
         habDoble.setPrecioPorNoche(100.0);
 
+        habIndividual = new Habitacion();
+        habIndividual.setId(2L);
+        habIndividual.setTipo(TipoHabitacion.INDIVIDUAL);
+        habIndividual.setDisponibles(5);
+        habIndividual.setPrecioPorNoche(50.0);
+
         hoy = LocalDate.now();
         
     }
@@ -86,7 +94,7 @@ public class GestionReservasTest {
     @Test 
     public void testBloqueaHabitaciones_U01() throws ReservaException, HotelException, AccesoDatosException {
 
-        // Caso U-01: bloqueo exitoso con disponibilidad suficiente
+        // Caso U-01: bloqueo exitoso con un tipo de habitación y disponibilidad suficiente
         LocalDate entrada = hoy.plusDays(5);
         LocalDate salida = hoy.plusDays(7);
 
@@ -115,7 +123,41 @@ public class GestionReservasTest {
     @Test 
     public void testBloqueaHabitaciones_U02() throws ReservaException, HotelException, AccesoDatosException {
 
-        // Caso U-02: sin disponibilidad suficiente en el hotel
+        // Caso U-02: bloqueo exitoso con varios tipos de habitación y disponibilidad suficiente
+        LocalDate entrada = hoy.plusDays(5);
+        LocalDate salida = hoy.plusDays(7);
+
+        List<ReservaTipoHabitacion> r = new LinkedList<ReservaTipoHabitacion>();
+        r.add(new ReservaTipoHabitacion(1, habDoble));
+        r.add(new ReservaTipoHabitacion(1, habIndividual));
+        Reserva reservaValida = new Reserva(entrada, salida, r, hotelBahia); 
+        reservaValida.setId(1L);
+
+        List<DisponibilidadTipo> disponibilidad = new LinkedList<DisponibilidadTipo>();
+        disponibilidad.add(new DisponibilidadTipo(habDoble.getTipo(), habDoble.getDisponibles(), habDoble.getPrecioPorNoche()));
+        disponibilidad.add(new DisponibilidadTipo(habIndividual.getTipo(), habIndividual.getDisponibles(), habIndividual.getPrecioPorNoche()));
+
+        when(consultaHoteles.consultarDisponibilidad(1L, entrada, salida)).thenReturn(disponibilidad);
+        when(reservasDAO.creaReserva(reservaValida)).thenReturn(reservaValida);
+
+        // invocamos el metodo a probar
+        Reserva resultado = sut.bloqueaHabitaciones(reservaValida);
+
+        // Comprobamos que el resultado es el esperado
+        assertNotNull(resultado);
+        assertEquals(1L, resultado.getId());
+        assertEquals(EstadoReserva.BLOQUEADA, resultado.getEstado());
+        assertEquals(300.0, resultado.getImporte());
+        // Comprobamos que se han realizado las llamadas a los metodos esperadas
+        verify(consultaHoteles).consultarDisponibilidad(1L, entrada, salida);
+        verify(reservasDAO).creaReserva(reservaValida);
+        verify(timerService).createSingleActionTimer(eq(600000L), any(TimerConfig.class));
+    }
+
+    @Test 
+    public void testBloqueaHabitaciones_U03() throws ReservaException, HotelException, AccesoDatosException {
+
+        // Caso U-03: sin disponibilidad suficiente en el hotel
         LocalDate entrada = hoy.plusDays(5);
         LocalDate salida = hoy.plusDays(7);
 
@@ -136,9 +178,9 @@ public class GestionReservasTest {
     }
 
     @Test 
-    public void testBloqueaHabitaciones_U03() throws ReservaException, HotelException, AccesoDatosException {
+    public void testBloqueaHabitaciones_U04() throws ReservaException, HotelException, AccesoDatosException {
 
-        // Caso U-03: sin disponibilidad suficiente para el tipo solicitado
+        // Caso U-04: sin disponibilidad suficiente para el tipo solicitado
         LocalDate entrada = hoy.plusDays(5);
         LocalDate salida = hoy.plusDays(7);
 
@@ -158,11 +200,82 @@ public class GestionReservasTest {
         verify(reservasDAO, never()).creaReserva(any());
         verify(timerService, never()).createSingleActionTimer(anyLong(), any(TimerConfig.class));
     }
+    
+    @Test 
+    public void testBloqueaHabitaciones_U05() throws ReservaException, HotelException, AccesoDatosException {
+
+        // Caso U-05: varios tipos solicitados y uno sin disponibilidad
+        LocalDate entrada = hoy.plusDays(5);
+        LocalDate salida = hoy.plusDays(7);
+
+        List<ReservaTipoHabitacion> r = new LinkedList<ReservaTipoHabitacion>();
+        r.add(new ReservaTipoHabitacion(1, habDoble));
+        r.add(new ReservaTipoHabitacion(1, habIndividual));
+        Reserva reservaVariosTipos = new Reserva(entrada, salida, r, hotelBahia); 
+        reservaVariosTipos.setId(1L);
+
+        DisponibilidadTipo dispDoble = new DisponibilidadTipo(TipoHabitacion.DOBLE, 5, 100.0);
+
+        when(consultaHoteles.consultarDisponibilidad(1L, entrada, salida)).thenReturn(List.of(dispDoble));
+
+        // Comprobamos que el resultado es el esperado
+        ReservaException e = assertThrows(ReservaException.class, () -> {sut.bloqueaHabitaciones(reservaVariosTipos);});
+        assertEquals("Habitación de tipo INDIVIDUAL no disponible", e.getMessage());
+        // Comprobamos que se han realizado las llamadas a los metodos esperadas
+        verify(consultaHoteles).consultarDisponibilidad(1L, entrada, salida);
+        // Comprobamos que no se hayan realizado las llamadas especificadas en el plan
+        verify(reservasDAO, never()).creaReserva(any());
+        verify(timerService, never()).createSingleActionTimer(anyLong(), any(TimerConfig.class));
+    }
 
     @Test 
-    public void testBloqueaHabitaciones_U04() throws ReservaException, HotelException, AccesoDatosException {
+    public void testBloqueaHabitaciones_U06() throws ReservaException, HotelException, AccesoDatosException {
 
-        // Caso U-04: error de acceso a datos al consultar la disponibilidad
+        // Caso U-06: número de habitaciones introducido de un tipo es negativo
+        LocalDate entrada = hoy.plusDays(5);
+        LocalDate salida = hoy.plusDays(7);
+
+        List<ReservaTipoHabitacion> r = new LinkedList<ReservaTipoHabitacion>();
+        r.add(new ReservaTipoHabitacion(1, habDoble));
+        r.add(new ReservaTipoHabitacion(-1, habIndividual));
+        Reserva reservaNegativa = new Reserva(entrada, salida, r, hotelBahia); 
+        reservaNegativa.setId(1L);
+
+        // Comprobamos que el resultado es el esperado
+        ReservaException e = assertThrows(ReservaException.class, () -> {sut.bloqueaHabitaciones(reservaNegativa);});
+        assertEquals("Número de habitaciones no válido", e.getMessage());
+        // Comprobamos que no se hayan realizado las llamadas especificadas en el plan
+        verify(consultaHoteles, never()).consultarDisponibilidad(anyLong(), any(), any());
+        verify(reservasDAO, never()).creaReserva(any());
+        verify(timerService, never()).createSingleActionTimer(anyLong(), any(TimerConfig.class));
+    }
+
+    @Test 
+    public void testBloqueaHabitaciones_U07() throws ReservaException, HotelException, AccesoDatosException {
+
+        // Caso U-07: no se solicita ninguna habitación
+        LocalDate entrada = hoy.plusDays(5);
+        LocalDate salida = hoy.plusDays(7);
+
+        List<ReservaTipoHabitacion> r = new LinkedList<ReservaTipoHabitacion>();
+        r.add(new ReservaTipoHabitacion(0, habDoble));
+        r.add(new ReservaTipoHabitacion(0, habIndividual));
+        Reserva reservaVacia = new Reserva(entrada, salida, r, hotelBahia); 
+        reservaVacia.setId(1L);
+
+        // Comprobamos que el resultado es el esperado
+        ReservaException e = assertThrows(ReservaException.class, () -> {sut.bloqueaHabitaciones(reservaVacia);});
+        assertEquals("No se ha solicitado ninguna habitación", e.getMessage());
+        // Comprobamos que no se hayan realizado las llamadas especificadas en el plan
+        verify(consultaHoteles, never()).consultarDisponibilidad(anyLong(), any(), any());
+        verify(reservasDAO, never()).creaReserva(any());
+        verify(timerService, never()).createSingleActionTimer(anyLong(), any(TimerConfig.class));
+    }
+
+    @Test 
+    public void testBloqueaHabitaciones_U08() throws ReservaException, HotelException, AccesoDatosException {
+
+        // Caso U-08: error de acceso a datos al consultar la disponibilidad
         LocalDate entrada = hoy.plusDays(5);
         LocalDate salida = hoy.plusDays(7);
 
@@ -183,9 +296,9 @@ public class GestionReservasTest {
     }
 
     @Test 
-    public void testBloqueaHabitaciones_U05() throws ReservaException, HotelException, AccesoDatosException {
+    public void testBloqueaHabitaciones_U09() throws ReservaException, HotelException, AccesoDatosException {
 
-        // Caso U-05: error de acceso a datos al persistir en la DAO
+        // Caso U-09: error de acceso a datos al persistir en la DAO
         LocalDate entrada = hoy.plusDays(5);
         LocalDate salida = hoy.plusDays(7);
 

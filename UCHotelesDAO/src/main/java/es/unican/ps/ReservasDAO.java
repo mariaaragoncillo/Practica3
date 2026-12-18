@@ -45,7 +45,7 @@ public class ReservasDAO implements IReservasDAOLocal, IReservasDAORemote {
         try {
             Reserva r = em.find(Reserva.class, reserva.getId());
             if (r == null) {
-                throw new AccesoDatosException(ERROR_ACCESO);
+                throw new AccesoDatosException("ERROR_ACCESO");
             }
             em.remove(r);
             return r;

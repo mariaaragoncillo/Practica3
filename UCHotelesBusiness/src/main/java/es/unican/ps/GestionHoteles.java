@@ -52,6 +52,14 @@ public class GestionHoteles implements IConsultaHotelesLocal, IConsultaHotelesRe
     @Override 
     public List<DisponibilidadTipo> consultarDisponibilidad(Long idHotel, LocalDate fechaEntrada, LocalDate fechaSalida) throws HotelException, AccesoDatosException {
       
+        // comprobamos que las fechas introducidas son validas
+        if (fechaEntrada.isBefore(LocalDate.now())) {
+            throw new HotelException("La fecha de entrada no puede ser anterior a hoy");
+        }
+        if (!fechaSalida.isAfter(fechaEntrada)) {
+            throw new HotelException("La fecha de salida debe ser posterior a la de entrada");
+        }
+        
         // obtenemos el hotel con el id indicado
         Hotel h = consultarHotel(idHotel);
 
