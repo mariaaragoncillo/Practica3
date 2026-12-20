@@ -21,4 +21,55 @@
 		<url-pattern>*.xhtml</url-pattern>
 	</servlet-mapping>
 
+    <!-- Configuracion seguridad -->
+    <security-constraint>
+		<web-resource-collection>
+			<web-resource-name>Reserva</web-resource-name>
+			<url-pattern>/centralReservas.xhtml</url-pattern>
+            <url-pattern>/listaHoteles.xhtml</url-pattern>
+			<url-pattern>/disponibilidadHabitaciones.xhtml</url-pattern>
+			<url-pattern>/datosReserva.xhtml</url-pattern>
+			<url-pattern>/confirmacionReserva.xhtml</url-pattern>
+        </web-resource-collection>
+
+        <!--El caso de uso de reservar está disponible tanto para el usuario como para el gerente-->
+		<auth-constraint>
+			<role-name>USUARIO</role-name>
+			<role-name>GERENTE</role-name>
+		</auth-constraint>
+
+		<user-data-constraint>
+			<transport-guarantee>CONFIDENTIAL</transport-guarantee>
+		</user-data-constraint>
+	</security-constraint>
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Gerente</web-resource-name>
+            <url-pattern>/gerente.xhtml</url-pattern>
+        </web-resource-collection>
+
+        <!--A la vista sin funcionalidad que hemos definido para el gerente solo puede acceder este mismo-->
+        <auth-constraint>
+            <role-name>GERENTE</role-name>
+		</auth-constraint>
+
+        <user-data-constraint>
+			<transport-guarantee>CONFIDENTIAL</transport-guarantee>
+		</user-data-constraint>
+    </security-constraint>
+
+	<security-role>
+		<role-name>USUARIO</role-name>
+	</security-role>
+
+	<security-role>
+		<role-name>GERENTE</role-name>
+	</security-role>
+
+	<login-config>
+		<auth-method>BASIC</auth-method>
+		<realm-name>file</realm-name>
+	</login-config>
+
 </web-app>

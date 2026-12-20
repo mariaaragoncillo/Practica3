@@ -14,7 +14,7 @@ import lombok.Setter;
 public class ReservaTipoHabitacion implements Serializable {
 
     @Id 
-    @GeneratedValue 
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(name = "NUM_HABS", nullable = false)

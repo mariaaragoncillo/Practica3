@@ -10,10 +10,13 @@ import es.unican.ps.daoLayer.IReservasDAOLocal;
 import es.unican.ps.entities.*;
 import es.unican.ps.exceptions.AccesoDatosException;
 import es.unican.ps.exceptions.HotelException;
+import jakarta.annotation.security.DeclareRoles;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 
 @Stateless 
+@DeclareRoles({"USUARIO", "GERENTE"})
 public class GestionHoteles implements IConsultaHotelesLocal, IConsultaHotelesRemote, IGestionHotelesLocal, IGestionHotelesRemote {
 
     @EJB 
@@ -22,7 +25,8 @@ public class GestionHoteles implements IConsultaHotelesLocal, IConsultaHotelesRe
     @EJB 
     private IReservasDAOLocal reservasDAO;
 
-    @Override 
+    @Override
+    @RolesAllowed({"USUARIO", "GERENTE"}) 
     public Hotel consultarHotel(Long idHotel) throws HotelException, AccesoDatosException {
         Hotel h = hotelesDAO.hotelPorId(idHotel);
         if (h == null ) {
@@ -32,6 +36,7 @@ public class GestionHoteles implements IConsultaHotelesLocal, IConsultaHotelesRe
     }
 
     @Override
+    @RolesAllowed({"USUARIO", "GERENTE"})
     public List<Hotel> buscarHotelPorNombre(String nombre) throws HotelException, AccesoDatosException {
         List<Hotel> h = hotelesDAO.hotelPorNombre(nombre);
         if (h == null || h.isEmpty()) {
@@ -41,6 +46,7 @@ public class GestionHoteles implements IConsultaHotelesLocal, IConsultaHotelesRe
     }
 
     @Override 
+    @RolesAllowed({"USUARIO", "GERENTE"})
     public List<Hotel> buscarHotelesPorLocalidad(Localidad localidad) throws HotelException, AccesoDatosException {
         List<Hotel> h = hotelesDAO.hotelesPorLocalidad(localidad);
         if (h == null || h.isEmpty()) {
@@ -50,6 +56,7 @@ public class GestionHoteles implements IConsultaHotelesLocal, IConsultaHotelesRe
     }
 
     @Override 
+    @RolesAllowed({"USUARIO", "GERENTE"})
     public List<DisponibilidadTipo> consultarDisponibilidad(Long idHotel, LocalDate fechaEntrada, LocalDate fechaSalida) throws HotelException, AccesoDatosException {
       
         // comprobamos que las fechas introducidas son validas
@@ -105,6 +112,7 @@ public class GestionHoteles implements IConsultaHotelesLocal, IConsultaHotelesRe
     }
 
     @Override
+    @RolesAllowed("GERENTE")
     public Habitacion anhadeHabitacion(Habitacion habitacion, Long idHotel) throws HotelException, AccesoDatosException {
         
         // obtenemos el hotel con el id indicado
@@ -121,6 +129,7 @@ public class GestionHoteles implements IConsultaHotelesLocal, IConsultaHotelesRe
     }
 
     @Override 
+    @RolesAllowed("GERENTE")
     public List<Habitacion> modificaHabitaciones(List<Habitacion> habitaciones, Long idHotel) throws HotelException, AccesoDatosException {
 
         for (Habitacion hab: habitaciones) {
@@ -141,6 +150,7 @@ public class GestionHoteles implements IConsultaHotelesLocal, IConsultaHotelesRe
     }
 
     @Override 
+    @RolesAllowed("GERENTE")
     public Habitacion eliminaHabitacion(Habitacion habitacion, Long idHotel) throws AccesoDatosException {
         // eliminamos la habitacion 
         return hotelesDAO.eliminaHabitacion(habitacion, idHotel);

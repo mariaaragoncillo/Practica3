@@ -17,7 +17,7 @@ import lombok.Setter;
 public class Reserva implements Serializable {
 
     @Id 
-    @GeneratedValue 
+    @GeneratedValue(strategy = GenerationType.IDENTITY) 
     private Long id;
 
     @Column(name = "ENTRADA", nullable = false)

@@ -13,6 +13,8 @@ import es.unican.ps.exceptions.AccesoDatosException;
 import es.unican.ps.exceptions.HotelException;
 import es.unican.ps.exceptions.ReservaException;
 import jakarta.annotation.Resource;
+import jakarta.annotation.security.DeclareRoles;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.ejb.Timeout;
@@ -21,6 +23,7 @@ import jakarta.ejb.TimerConfig;
 import jakarta.ejb.TimerService;
 
 @Stateless 
+@DeclareRoles({"USUARIO", "GERENTE"})
 public class GestionReservas implements IGestionReservasLocal, IGestionReservasRemote, IConsultaReservasLocal, IConsultaReservasRemote {
 
     private static final long TIEMPO_BLOQUEO = 10 * 60 * 1000;
@@ -37,7 +40,8 @@ public class GestionReservas implements IGestionReservasLocal, IGestionReservasR
     @Resource 
     private TimerService timerService;
 
-    @Override 
+    @Override
+    @RolesAllowed({"USUARIO", "GERENTE"}) 
     public Reserva creaReserva(Reserva reserva, Cliente cliente, DatosPago datosPago) throws AccesoDatosException, ReservaException {
 
         // recuperamos la reserva bloqueada, si devuelve null es que han pasado mas de 10 min
@@ -62,6 +66,7 @@ public class GestionReservas implements IGestionReservasLocal, IGestionReservasR
     }
 
     @Override 
+    @RolesAllowed({"USUARIO", "GERENTE"})
     public Reserva cancelarReserva(Long idReserva, String dni) throws ReservaException, AccesoDatosException {
         Reserva r = consultaReserva(idReserva, dni);
   
@@ -75,6 +80,7 @@ public class GestionReservas implements IGestionReservasLocal, IGestionReservasR
     }
 
     @Override 
+    @RolesAllowed({"USUARIO", "GERENTE"})
     public Reserva bloqueaHabitaciones(Reserva reserva) throws ReservaException, AccesoDatosException {
     
         // comprobamos que el numero de habitaciones introducido es valido
@@ -143,6 +149,7 @@ public class GestionReservas implements IGestionReservasLocal, IGestionReservasR
     }
 
     @Override 
+    @RolesAllowed({"USUARIO", "GERENTE"})
     public Reserva consultaReserva(Long idReserva, String dni) throws ReservaException, AccesoDatosException {
         // comprobamos que existe una reserva confirmada con ese id
         Reserva r = reservasDAO.reservaPorId(idReserva);
@@ -158,7 +165,8 @@ public class GestionReservas implements IGestionReservasLocal, IGestionReservasR
         return r;
     }
 
-    @Override 
+    @Override
+    @RolesAllowed("GERENTE") 
     public List<Reserva> consultaReservasHotel(Long idHotel) throws ReservaException, AccesoDatosException {
 
         // obtenemos todas las reservas (tanto confirmadas como bloqueadas)
