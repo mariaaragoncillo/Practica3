@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+xmlns:f="http://xmlns.jcp.org/jsf/core" xmlns:h="http://xmlns.jcp.org/jsf/html">
+	
+<h:head>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<title>Disponibilidad de Habitaciones</title>
+</h:head>
+
+<h:body>
+    <h1>Disponibilidad de habitaciones</h1>
+
+    <h:form id="formDisponibilidad">
+        <h:messages id="mensajes" globalOnly="true" showSummary="false" showDetail="true" style="color:red"/>
+
+        <h:dataTable id="tablaDisponibilidad" value="#{reservaMBean.disponibilidad}" var="solicitud" border="0" cellpadding="4"
+        cellspacing="0" rules="all" style="border:solid 1px">
+            <h:column>
+                <f:facet name="header"><h:outputText value="Tipo Habitación"/></f:facet>
+                <h:outputText value="#{solicitud.tipo}"/>
+            </h:column>
+
+            <h:column>
+                <f:facet name="header"><h:outputText value="Libres"/></f:facet>
+                <h:outputText value="#{solicitud.libres}"/>
+            </h:column>
+
+            <h:column>
+                <f:facet name="header"><h:outputText value="PrecioPorNoche"/></f:facet>
+                <h:outputText value="#{solicitud.precioPorNoche}"/>
+            </h:column>
+
+            <h:column>
+                <f:facet name="header"><h:outputText value="Número de habitaciones"/></f:facet>
+                <h:inputText id="numHabitaciones" value="#{solicitud.numHabitaciones}" size="5"
+                             converterMessage="Introduce un número entero">
+                </h:inputText>
+                <h:message for="numHabitaciones" style="color:red"/>
+            </h:column>
+        </h:dataTable>
+
+        <br></br>
+        <h:commandButton id="botonReservar" value="Reservar" action="#{reservaMBean.reservar}" />
+        <h:button id="botonVolver" value="Volver" outcome="listaHoteles.xhtml" />
+    </h:form>
+</h:body>
+</html>

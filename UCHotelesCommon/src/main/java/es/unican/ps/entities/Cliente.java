@@ -24,13 +24,13 @@ public class Cliente implements Serializable {
     @Column(nullable = false)
     private String nombre;
 
-    @Column(name = "APELL1", nullable = false)
+    @Column(name = "APELL1", nullable = true)
     private String primerApellido;
 
     @Column(name = "APELL2", nullable = true)
     private String segundoApellido;
     
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String email;
 
     @OneToMany (mappedBy = "cliente")
@@ -51,6 +51,12 @@ public class Cliente implements Serializable {
         this.nombre = nombre;
         this.primerApellido = primerApellido;
         this.email = email;
+    }
+
+    // Constructor para la capa web
+    public Cliente(String dni, String nombre) {
+        this.dni = dni;
+        this.nombre = nombre;
     }
 
 }

@@ -43,7 +43,7 @@ public class GestionReservas implements IGestionReservasLocal, IGestionReservasR
         // recuperamos la reserva bloqueada, si devuelve null es que han pasado mas de 10 min
         Reserva reservaBD = reservasDAO.reservaPorId(reserva.getId());
         if (reservaBD == null || reservaBD.getEstado() != EstadoReserva.BLOQUEADA) {
-            throw new ReservaException("La reserva ha caducado (han transcurrido más de 10 minutos)");
+            throw new ReservaException("Su sesión de compra ha expirado (han transcurrido más de 10 minutos)");
         }
 
         // si el cliente no habia hecho ya alguna reserva anteriormente, lo registramos
