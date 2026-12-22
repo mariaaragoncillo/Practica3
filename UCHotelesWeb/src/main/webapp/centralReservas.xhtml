@@ -6,25 +6,28 @@ xmlns:f="http://xmlns.jcp.org/jsf/core" xmlns:h="http://xmlns.jcp.org/jsf/html">
 <h:head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<title>Central de Reservas</title>
+	<h:outputStylesheet library="css" name="estilos.css" />
 </h:head>
 
 <h:body>
+	<div class="container">
+		<h1>Central de Reservas</h1>
 
-    <h1>Central de Reservas</h1>
+		<h:form id="formBusqueda">
+			<h:messages id="mensajes" globalOnly="true" showSummary="false" showDetail="true" styleClass="global-messages"/>
 
-    <h:form id="formBusqueda">
-		<h:messages id="mensajes" globalOnly="true" showSummary="false" showDetail="true" style="color:red"/>
+			<h:panelGrid columns="2" styleClass="form-grid">
+				<h:outputLabel for="nombreHotel" value="Nombre del Hotel"/>
+				<h:inputText id="nombreHotel" value="#{reservaMBean.nombreHotel}"/>
 
-		<h:panelGrid columns="2">
-			<h:outputLabel for="nombreHotel" value="Nombre del Hotel"/>
-			<h:inputText id="nombreHotel" value="#{reservaMBean.nombreHotel}"/>
+				<h:outputLabel for="localidad" value="Localidad"/>
+				<h:inputText id="localidad" value="#{reservaMBean.localidad}"/>
+			</h:panelGrid>
 
-			<h:outputLabel for="localidad" value="Localidad"/>
-			<h:inputText id="localidad" value="#{reservaMBean.localidad}"/>
-		</h:panelGrid>
-
-		<h:commandButton id="botonBuscar" value="Buscar" action="#{reservaMBean.buscar}"/>
-	</h:form>
-
+			<div class="actions">
+				<h:commandButton id="botonBuscar" value="Buscar" action="#{reservaMBean.buscar}" styleClass="btn btn-primary"/>
+			</div>
+		</h:form>
+	</div>
 </h:body>
 </html>
