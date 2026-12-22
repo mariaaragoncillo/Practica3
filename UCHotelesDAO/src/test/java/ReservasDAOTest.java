@@ -52,7 +52,7 @@ public class ReservasDAOTest {
         hotelBahia.setNombre("Hotel Bahía");
         hotelBahia.setCategoria(Categoria.STAR_4);
         hotelBahia.setLocalidad(santander);
-        hotelBahia.setDireccion("Calderón de la Barca");
+        hotelBahia.setDireccion("C. Cádiz 22");
 
         habDoble = new Habitacion();
         habDoble.setId(1L);
