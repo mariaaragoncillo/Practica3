@@ -101,7 +101,7 @@ public class ReservaMBean implements Serializable {
         try {
             List<ReservaTipoHabitacion> habitacionesSolicitadas = new LinkedList<ReservaTipoHabitacion>();
             for (SolicitudTipoHabitacion solicitud: disponibilidad) {
-                if (solicitud.getNumHabitaciones() > 0) {
+                if (solicitud.getNumHabitaciones() != 0) {
                     for (Habitacion h : hotelSeleccionado.getHabitaciones()) {
                         if (h.getTipo() == solicitud.getTipo()) {
                             habitacionesSolicitadas.add(new ReservaTipoHabitacion(solicitud.getNumHabitaciones(), h));
