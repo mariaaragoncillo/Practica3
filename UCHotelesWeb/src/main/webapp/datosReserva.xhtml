@@ -6,34 +6,43 @@ xmlns:f="http://xmlns.jcp.org/jsf/core" xmlns:h="http://xmlns.jcp.org/jsf/html">
 <h:head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<title>Datos de la Reserva</title>
+    <h:outputStylesheet library="css" name="estilos.css" />
 </h:head>
 
 <h:body>
-    <h1>Datos de la reserva</h1>
+    <div class="container">
+        <h1>Datos de la reserva</h1>
 
-    <h:form id="formDatosReserva">
-        <h:messages id="mensajes" globalOnly="true" showSummary="false" showDetail="true" style="color:red"/>
+        <h:form id="formDatosReserva">
+            <h:messages id="mensajes" globalOnly="true" showSummary="false" showDetail="true" styleClass="global-messages"/>
 
-        <h:panelGrid columns="3">
-            <h:outputLabel for="nombre" value="Nombre"/>
-            <h:inputText id="nombre" value="#{reservaMBean.nombre}"
-                         required="true" requiredMessage="Debes introducir un nombre"/>
-            <h:message for="nombre" style="color:red"/>
+            <div class="highlight-box">
+                <h:outputText value="El importe total sería: #{reservaMBean.importe}€"/>
+            </div>
 
-            <h:outputLabel for="dni" value="DNI"/>
-            <h:inputText id="dni" value="#{reservaMBean.dni}"
-                         required="true" requiredMessage="Debes introducir un DNI"/>
-            <h:message for="dni" style="color:red"/>
+            <p>Introduzca los datos de pago:</p>
 
-            <h:outputLabel for="numTarjeta" value="Número de tarjeta"/>
-            <h:inputText id="numTarjeta" value="#{reservaMBean.numTarjeta}"
-                         required="true" requiredMessage="Debes introducir el número de tarjeta"/>
-            <h:message for="numTarjeta" style="color:red"/>
-        </h:panelGrid>
+            <h:panelGrid columns="3" styleClass="form-grid">
+                <h:outputLabel for="nombre" value="Nombre"/>
+                <h:inputText id="nombre" value="#{reservaMBean.nombre}"
+                            required="true" requiredMessage="Debes introducir un nombre"/>
+                <h:message for="nombre" styleClass="error-msg"/>
 
-        <br></br>
-        <h:commandButton id="botonConfirmarReserva" value="Reserva" action="#{reservaMBean.confirmarReserva}" />
-    </h:form>
+                <h:outputLabel for="dni" value="DNI"/>
+                <h:inputText id="dni" value="#{reservaMBean.dni}"
+                            required="true" requiredMessage="Debes introducir un DNI"/>
+                <h:message for="dni" styleClass="error-msg"/>
 
+                <h:outputLabel for="numTarjeta" value="Número de tarjeta"/>
+                <h:inputText id="numTarjeta" value="#{reservaMBean.numTarjeta}"
+                            required="true" requiredMessage="Debes introducir el número de tarjeta"/>
+                <h:message for="numTarjeta" styleClass="error-msg"/>
+            </h:panelGrid>
+
+            <div class="actions">
+                <h:commandButton id="botonConfirmarReserva" value="Reserva" action="#{reservaMBean.confirmarReserva}" styleClass="btn btn-primary"/>
+            </div>
+        </h:form>
+    </div>
 </h:body>
 </html>

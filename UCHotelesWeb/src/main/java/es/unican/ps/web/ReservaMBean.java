@@ -48,6 +48,8 @@ public class ReservaMBean implements Serializable {
 
     private Long idReserva;
 
+    private double importe;
+
     // Métodos de acción
     public String buscar() {
         FacesContext ctx = FacesContext.getCurrentInstance();
@@ -108,6 +110,7 @@ public class ReservaMBean implements Serializable {
                 }
             }
             reserva = gestionReservas.bloqueaHabitaciones(new Reserva(fechaEntrada, fechaSalida, habitacionesSolicitadas, hotelSeleccionado));
+            importe = reserva.getImporte();
             
             return "datosReserva.xhtml";
         } catch (ReservaException e) {

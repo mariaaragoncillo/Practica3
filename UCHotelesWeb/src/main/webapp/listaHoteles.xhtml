@@ -6,63 +6,67 @@ xmlns:f="http://xmlns.jcp.org/jsf/core" xmlns:h="http://xmlns.jcp.org/jsf/html">
 <h:head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<title>Lista de Hoteles</title>
+    <h:outputStylesheet library="css" name="estilos.css" />
 </h:head>
 
 <h:body>
-    <h1>Lista de hoteles</h1>
+    <div class="container container-wide">
+        <h1>Lista de hoteles</h1>
 
-    <h:form id="formListaHoteles">
-        <h:messages id="mensajes" globalOnly="true" showSummary="false" showDetail="true" style="color:red"/>
+        <h:form id="formListaHoteles">
+            <h:messages id="mensajes" globalOnly="true" showSummary="false" showDetail="true" styleClass="global-messages"/>
 
-        <h:panelGrid columns="3">
-			<h:outputLabel for="fechaEntrada" value="Fecha de Entrada (aaaa-mm-dd)"/>
-			<h:inputText id="fechaEntrada" value="#{reservaMBean.fechaEntrada}"
-			             required="true" requiredMessage="Debes introducir la fecha de entrada"
-			             converterMessage="Fecha no válida, usa el formato aaaa-mm-dd">
-				<f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
-			</h:inputText>
-			<h:message for="fechaEntrada" style="color:red"/>
+            <h:panelGrid columns="3" styleClass="form-grid">
+                <h:outputLabel for="fechaEntrada" value="Fecha de Entrada (aaaa-mm-dd)"/>
+                <h:inputText id="fechaEntrada" value="#{reservaMBean.fechaEntrada}"
+                            required="true" requiredMessage="Debes introducir la fecha de entrada"
+                            converterMessage="Fecha no válida, usa el formato aaaa-mm-dd">
+                    <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                </h:inputText>
+                <h:message for="fechaEntrada" styleClass="error-msg"/>
 
-			<h:outputLabel for="fechaSalida" value="Fecha de Salida (aaaa-mm-dd)"/>
-			<h:inputText id="fechaSalida" value="#{reservaMBean.fechaSalida}"
-			             required="true" requiredMessage="Debes introducir la fecha de salida"
-			             converterMessage="Fecha no válida, usa el formato aaaa-mm-dd">
-				<f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
-			</h:inputText>
-			<h:message for="fechaSalida" style="color:red"/>
-		</h:panelGrid>
+                <h:outputLabel for="fechaSalida" value="Fecha de Salida (aaaa-mm-dd)"/>
+                <h:inputText id="fechaSalida" value="#{reservaMBean.fechaSalida}"
+                            required="true" requiredMessage="Debes introducir la fecha de salida"
+                            converterMessage="Fecha no válida, usa el formato aaaa-mm-dd">
+                    <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                </h:inputText>
+                <h:message for="fechaSalida" styleClass="error-msg"/>
+            </h:panelGrid>
 
 
-        <h:dataTable id="tablaHoteles" value="#{reservaMBean.hoteles}" var="hotel" border="0" cellpadding="4"
-        cellspacing="0" rules="all" style="border:solid 1px">
-            <h:column>
-                <f:facet name="header"><h:outputText value="Hotel"/></f:facet>
-                <h:outputText value="#{hotel.nombre}"/>
-            </h:column>
+            <h:dataTable id="tablaHoteles" value="#{reservaMBean.hoteles}" var="hotel" styleClass="data-table">
+                <h:column>
+                    <f:facet name="header"><h:outputText value="Hotel"/></f:facet>
+                    <h:outputText value="#{hotel.nombre}"/>
+                </h:column>
 
-            <h:column>
-                <f:facet name="header"><h:outputText value="Localidad"/></f:facet>
-                <h:outputText value="#{hotel.localidad.nombre}"/>
-            </h:column>
+                <h:column>
+                    <f:facet name="header"><h:outputText value="Localidad"/></f:facet>
+                    <h:outputText value="#{hotel.localidad.nombre}"/>
+                </h:column>
 
-            <h:column>
-                <f:facet name="header"><h:outputText value="Dirección"/></f:facet>
-                <h:outputText value="#{hotel.direccion}"/>
-            </h:column>
+                <h:column>
+                    <f:facet name="header"><h:outputText value="Dirección"/></f:facet>
+                    <h:outputText value="#{hotel.direccion}"/>
+                </h:column>
 
-            <h:column>
-                <f:facet name="header">
-                    <h:outputText value="Disponibilidad"/>
-                </f:facet>
-                <h:commandButton value="Ver disponibilidad"
-                                 action="#{reservaMBean.verDisponibilidad(hotel)}"/>
-            </h:column>
+                <h:column>
+                    <f:facet name="header">
+                        <h:outputText value="Disponibilidad"/>
+                    </f:facet>
+                    <h:commandButton value="Ver disponibilidad"
+                                    action="#{reservaMBean.verDisponibilidad(hotel)}"
+                                    styleClass="btn btn-primary btn-sm"/>
+                </h:column>
 
-        </h:dataTable>
-        
-        <br></br>
-        <h:button id="botonInicio" value="Inicio" outcome="centralReservas.xhtml"/>
-    </h:form>
+            </h:dataTable>
+            
+            <div class="actions">
+                <h:button id="botonInicio" value="Inicio" outcome="centralReservas.xhtml" styleClass="btn btn-secondary"/>
+            </div>
+        </h:form>
+    </div>
 </h:body>
 
 </html>
